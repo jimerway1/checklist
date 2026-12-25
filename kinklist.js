@@ -200,11 +200,17 @@ $(function(){
             (function(){
 
                 var lastResize = 0;
+                // iPhones fire "resize" whenever the address bar hides or shows
+                // while scrolling. Only the height changes then, so ignore it and
+                // rebuild the list only when the page WIDTH really changes.
+                var lastWidth = document.documentElement.clientWidth;
                 $(window).on('resize', function(){
                     var curTime = (new Date()).getTime();
                     lastResize = curTime;
                     setTimeout(function(){
-                        if(lastResize === curTime) {
+                        var newWidth = document.documentElement.clientWidth;
+                        if(lastResize === curTime && newWidth !== lastWidth) {
+                            lastWidth = newWidth;
                             inputKinks.fillInputList();
                             inputKinks.parseHash();
                         }
