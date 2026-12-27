@@ -13,7 +13,7 @@
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#E6ECE8;color:#22302C;font:16px/1.45 'Nunito Sans',system-ui,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+body{margin:0;background:#E6ECE8;color:#22302C;font:16px/1.45 'Nunito Sans',system-ui,sans-serif;padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .wrap{max-width:1160px;margin:0 auto;padding:0 16px}
 h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.15;margin:0}
 h1{font-size:30px;font-weight:700}
@@ -42,6 +42,14 @@ button:focus-visible{outline:3px solid #2F5A52;outline-offset:2px}
 .sum ul{margin:10px 0 0;padding:0;list-style:none}
 .sum li{padding:9px 0;border-top:1px solid #DFE6E2}
 .sum li span{color:#465650;font-size:14px}
+.second{display:block;width:100%;min-height:44px;margin-top:4px;border:0;background:none;color:#2F5A52;text-decoration:underline}
+.main:disabled{opacity:.7}
+dialog{width:min(92vw,440px);max-height:90vh;overflow:auto;border:0;border-radius:18px;padding:22px 20px 14px;background:#FBFCFB;color:#22302C}
+dialog::backdrop{background:rgba(20,32,28,.55)}
+dialog p{margin:10px 0 16px;color:#465650}
+dialog label{display:block;font-weight:700;margin-bottom:6px}
+dialog input{width:100%;height:48px;padding:0 14px;margin-bottom:16px;border:1.5px solid #A9B8B1;border-radius:12px;font:16px 'Nunito Sans',system-ui,sans-serif;color:#22302C;background:#fff}
+a.main{display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -55,7 +63,21 @@ button:focus-visible{outline:3px solid #2F5A52;outline-offset:2px}
 <main id="app"></main>
 <button id="clear" class="plain" type="button">Clear all my answers</button>
 </div>
-<div class="bar"><div><button id="main" class="main" type="button">Copy my private link</button></div></div>
+<div class="bar"><div><button id="save" class="main" type="button">Save to Imgur</button><button id="main" class="second" type="button">Copy a private link instead</button></div></div>
+<dialog id="ask" aria-labelledby="askT">
+<h2 id="askT">Save to Imgur?</h2>
+<p>This uploads a picture of these answers to Imgur, a public image site. Anyone with the link can see it, and it can be hard to remove later.</p>
+<label for="nick">Nickname (optional, not your full name)</label>
+<input id="nick" maxlength="30" autocomplete="off">
+<button id="go" class="main" type="button">Yes, upload it</button>
+<button id="no" class="second" type="button">Cancel</button>
+</dialog>
+<dialog id="done" aria-labelledby="doneT">
+<h2 id="doneT">Saved to Imgur</h2>
+<p id="doneP">Tap below to copy the link and open it in Imgur. Then send the link to the person you’re sharing with.</p>
+<a id="open" class="main" target="_blank" rel="noopener">Copy link and open Imgur</a>
+<button id="close" class="second" type="button">Close</button>
+</dialog>
 <script>
 // Your list. n = name, d = explanation.
 const LIST = [
@@ -266,9 +288,10 @@ function draw() {
   app.textContent = '';
   viewing ? drawSummary() : drawForm();
   intro.textContent = viewing ? 'Shared answers, with limits first. Anything not answered should be talked about, not assumed.' : introText;
-  main.textContent = viewing ? 'Change these answers' : 'Copy my private link';
+  main.textContent = idle();
   $('clear').hidden = viewing;
 }
+const idle = () => viewing ? 'Change these answers' : 'Copy a private link instead';
 main.onclick = async () => {
   if (viewing) { viewing = false; save(); draw(); scrollTo(0, 0); return; }
   if (!picks.some(Boolean)) { main.textContent = 'Answer at least one first'; }
@@ -278,13 +301,67 @@ main.onclick = async () => {
     catch (e) { prompt('Copy this link:', link); }
   }
   clearTimeout(timer);
-  timer = setTimeout(() => { if (!viewing) main.textContent = 'Copy my private link'; }, 3000);
+  timer = setTimeout(() => { main.textContent = idle(); }, 3000);
 };
 $('clear').onclick = () => {
   if (!confirm('Clear all of your answers?')) return;
   history.replaceState(null, '', location.href.split('#')[0]);
   load(); draw(); scrollTo(0, 0);
 };
+
+// ---- Save to Imgur ----
+const IMGUR_ID = 'a040684337e5254'; // same Imgur key the old Export button used
+const save2 = $('save');
+function picture(nick) {
+  const all = LIST.flatMap(c => c.items.map(it => it.n));
+  const groups = [5, 4, 3, 2, 1, 0].map(l => ({ l, rows: all.filter((x, n) => picks[n] === l) })).filter(g => g.rows.length);
+  const W = 1080, P = 50, ROW = 44, HEAD = 84, font = "'Nunito Sans',system-ui,Arial,sans-serif";
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = W; c.height = 190 + groups.reduce((t, g) => t + HEAD + Math.ceil(g.rows.length / 2) * ROW + 30, 0);
+  x.fillStyle = '#FBFCFB'; x.fillRect(0, 0, W, c.height);
+  x.fillStyle = '#22302C'; x.font = '700 52px ' + font;
+  x.fillText(document.querySelector('h1').textContent, P, 90, W - 2 * P);
+  x.fillStyle = '#465650'; x.font = '400 28px ' + font;
+  x.fillText((nick ? nick + ', ' : '') + new Date().toLocaleDateString(), P, 138, W - 2 * P);
+  let y = 180;
+  groups.forEach(g => {
+    const lv = g.l ? LEVELS[g.l - 1] : ['Not answered', '#DFE6E2', '#22302C'];
+    x.fillStyle = lv[1]; x.fillRect(P, y, W - 2 * P, 58);
+    x.fillStyle = lv[2]; x.font = '700 32px ' + font; x.fillText(lv[0] + ' (' + g.rows.length + ')', P + 20, y + 40);
+    y += HEAD; x.fillStyle = '#22302C'; x.font = '400 28px ' + font;
+    const half = Math.ceil(g.rows.length / 2);
+    g.rows.forEach((n, i) => x.fillText(n, P + 20 + (i >= half ? 490 : 0), y + (i % half) * ROW + 22, 460));
+    y += half * ROW + 30;
+  });
+  return c.toDataURL('image/png').split(',')[1];
+}
+save2.onclick = () => {
+  if (!picks.some(Boolean)) {
+    save2.textContent = 'Answer at least one first';
+    setTimeout(() => { save2.textContent = 'Save to Imgur'; }, 3000);
+  } else $('ask').showModal();
+};
+$('no').onclick = () => $('ask').close();
+$('close').onclick = () => $('done').close();
+$('go').onclick = async () => {
+  $('ask').close(); save2.disabled = true; save2.textContent = 'Uploading…';
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 45000);
+  try {
+    const body = new FormData();
+    body.append('image', picture($('nick').value.trim())); body.append('type', 'base64');
+    const res = await fetch('https://api.imgur.com/3/image', { method: 'POST', body, signal: stop.signal,
+      headers: { Authorization: 'Client-ID ' + IMGUR_ID, Accept: 'application/json' }, referrerPolicy: 'strict-origin-when-cross-origin' });
+    const out = await res.json();
+    if (!res.ok || !out.data || !/^[A-Za-z0-9]+$/.test(out.data.id || '')) throw new Error('upload');
+    $('open').href = 'https://imgur.com/' + out.data.id;
+    $('done').showModal();
+  } catch (e) {
+    alert('Imgur didn’t accept the upload. Your answers are still here. Try again in a few minutes, or use the private link instead.');
+  }
+  clearTimeout(t); save2.disabled = false; save2.textContent = 'Save to Imgur';
+};
+$('open').onclick = () => { try { navigator.clipboard.writeText($('open').href).catch(() => {}); } catch (e) {} };
+
 addEventListener('hashchange', () => { load(); draw(); scrollTo(0, 0); });
 load(); draw();
 </script>
