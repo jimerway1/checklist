@@ -1,313 +1,292 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Kinklist</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <script
-            src="https://code.jquery.com/jquery-3.4.1.min.js"
-            integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo="
-            crossorigin="anonymous">
-        </script>
-        <script src="kinklist.js"></script>
-        <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAALEgAACxIB0t1+/AAAABx0RVh0U29mdHdhcmUAQWRvYmUgRmlyZXdvcmtzIENTNui8sowAAAAWdEVYdENyZWF0aW9uIFRpbWUAMTAvMjEvMTV5ehY1AAAAZElEQVQ4jaWTwQ3AIAwDbcT+I9f9hjYQA/mAkO7igKAACWdFAF0A2gb0hP0uCyTATyAJSoaK5xGyEmTC9lktmORUdAQvBQ5cJshktoDk0HkmKRNUEmuE6ztYVXe7bT+jW7z9zi8qYiodCjCHKgAAAABJRU5ErkJggg==">
-        <link rel="stylesheet" href="kinklist.css">
-    </head>
-    <body>
-        <div class="widthWrapper">
-           <!--  <button id="Edit"></button> -->
-            <h1>Kinklist</h1>
-<!--            <select id="listType">
-              <option value="classic">Classic</option>
-              <option value="detailed">Detailed</option>
-              <option value="plsno">Please Don't</option>
-            </select> -->
-            <div class="legend">
-                <div><span data-color="#FFFFFF" class="choice notEntered"></span> <span class="legend-text">Not Entered</span></div>
-                <div><span data-color="#6DB5FE" class="choice favorite"></span> <span class="legend-text">Favorite</span></div>
-                <div><span data-color="#23FD22" class="choice like"></span> <span class="legend-text">Like</span></div>
-                <div><span data-color="#FDFD6B" class="choice indifferent"></span> <span class="legend-text">Indifferent</span></div>
-                <div><span data-color="#DB6C00" class="choice maybe"></span> <span class="legend-text">Maybe</span></div>
-                <div><span data-color="#920000" class="choice limit"></span> <span class="legend-text">Limit</span></div>
-            </div>
-            <div id="ExportWrapper">
-                <input type="text" id="URL">
-                <button id="Export">Export</button>
-                <div id="Loading">Loading</div>
-            </div>
-           <!-- <button id="StartBtn"></button> -->  
-            <div id="InputList"></div>
-        </div>
-        <div id="EditOverlay" class="overlay">
-            <textarea id="Kinks">
-#Bodies
-(General)
-* Skinny
-? Expresses an interest in characters that are waifish, thin, or slender.
-* Chubby
-? Expresses an interest in characters that are well-rounded, full in form, and pudgy.
-* Muscular
-? In shape, works out, has muscles you can feel
-* Small Breasts
-? Expresses an interest in breasts that are particularly small, sometimes to the point of appearing absent.
-* Large Breasts
-? Expresses an interest in breasts that are particularly large.
-* Small Cocks
-? Expresses an interest in cocks that are below average size.
-* Large Cocks
-? Expresses an interest in cocks that are above average size.
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#E6ECE8">
+<!-- To change the title, edit the words in the next line and in the <h1> line further down. -->
+<title>Interests &amp; Limits</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#E6ECE8;color:#22302C;font:16px/1.45 'Nunito Sans',system-ui,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:30px;font-weight:700}
+header{padding:28px 4px 8px}
+header p{margin:8px 0 0;color:#465650;max-width:60ch}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:26px 4px 12px}
+h2{font-size:21px;font-weight:600}
+.head small{font-size:14px;color:#465650;white-space:nowrap}
+.field{font:400 15px 'Nunito Sans',system-ui,sans-serif;color:#465650;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{background:#FBFCFB;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+h3{margin:0;font-size:18px;font-weight:700;line-height:1.3}
+.card p{margin:3px 0 0;font-size:15px;color:#465650}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+button{font:700 15px 'Nunito Sans',system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #2F5A52;outline-offset:2px}
+.opt{min-height:46px;padding:0 16px;border:1.5px solid #A9B8B1;border-radius:23px;background:#FBFCFB;color:#22302C}
+.opt[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--i)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#E6ECE8;border-top:1px solid #C6D1CB;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar div{max-width:560px;margin:0 auto}
+.main{width:100%;min-height:54px;border:0;border-radius:27px;background:#2F5A52;color:#fff;font-size:17px}
+.plain{display:block;margin:28px auto 0;min-height:46px;padding:0 20px;border:0;background:none;color:#2F5A52;text-decoration:underline}
+.note{background:#FBFCFB;border:1.5px solid #2F5A52;border-radius:14px;padding:14px 16px;margin:16px 0 0}
+.tag{display:inline-block;padding:5px 14px;border-radius:16px;background:var(--c);color:var(--i);font-weight:700}
+.sum{background:#FBFCFB;border-radius:18px;padding:16px;margin-top:12px}
+.sum ul{margin:10px 0 0;padding:0;list-style:none}
+.sum li{padding:9px 0;border-top:1px solid #DFE6E2}
+.sum li span{color:#465650;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Interests &amp; Limits</h1>
+<p id="intro">For adults 18 and over. Tap one answer for each. Tap it again to clear it. There are no wrong answers, you can skip anything, and you can change your mind later.</p>
+</header>
+<div id="note" class="note" role="status" hidden></div>
+<main id="app"></main>
+<button id="clear" class="plain" type="button">Clear all my answers</button>
+</div>
+<div class="bar"><div><button id="main" class="main" type="button">Copy my private link</button></div></div>
+<script>
+// Your list. n = name, d = explanation.
+const LIST = [
+{"name":"Bodies","field":"General","items":[
+  {"n": "Skinny", "d": "Expresses an interest in characters that are waifish, thin, or slender."},
+  {"n": "Chubby", "d": "Expresses an interest in characters that are well-rounded, full in form, and pudgy."},
+  {"n": "Muscular", "d": "In shape, works out, has muscles you can feel"},
+  {"n": "Small Breasts", "d": "Expresses an interest in breasts that are particularly small, sometimes to the point of appearing absent."},
+  {"n": "Large Breasts", "d": "Expresses an interest in breasts that are particularly large."},
+  {"n": "Small Cocks", "d": "Expresses an interest in cocks that are below average size."},
+  {"n": "Large Cocks", "d": "Expresses an interest in cocks that are above average size."}
+]},
+{"name":"Groupings","field":"General","items":[
+  {"n": "You and 1 male"},
+  {"n": "You and 1 female"},
+  {"n": "You and 1 male, 1 female"},
+  {"n": "You and 2 males"},
+  {"n": "You and 2 females"},
+  {"n": "Gangbang", "d": "When multiple partners, usually 3 or more men, engage in sexual intercourse with a single willing partner."},
+  {"n": "Orgy", "d": "Multiple males and females all playing at once together."}
+]},
+{"name":"General","field":"General","items":[
+  {"n": "Teasing", "d": "Refers to extended scenes of foreplay prior to explicit, sexual intercourse, which may be physical and/or verbal, typically to arouse one's partner to the point of sexual frustration or desperation."},
+  {"n": "Blowjob", "d": "Sexual stimulation by direct, physical contact of the mouth or tongue to male genitals."},
+  {"n": "Deep Throat", "d": "Enjoying the act of oral sex with the goal to take the full cock in your mouth and throat, sometimes causing a gag reflex."},
+  {"n": "Cock Slapping", "d": "slapping a cock on your pussy or face to tease or because you are naughty."},
+  {"n": "Normal Face Fucking", "d": "Enjoying the act of a your partner fucking your face, whether upright or upside down, but without additional force of pushing head down further with hands"},
+  {"n": "Hard Face Fucking", "d": "Enjoying the act of a your partner fucking your face as described above, but with the partner allowed to use hands and force down further or harder"},
+  {"n": "Cunnilingus", "d": "Sexual stimulation by direct, physical contact of the mouth or tongue to female genitals."},
+  {"n": "Anal sex", "d": "Being penetrated by a partner, with a penis or strap-on."},
+  {"n": "Rimming", "d": "The act of giving oral stimulation to a partner's anus, by the means of licking and/or penetrating the recipient's anus with the tongue."},
+  {"n": "Double penetration", "d": "The act of penetrating a single character's anus with two objects, including but not limited to the penis, sex toys, fist etc., or receiving such."},
+  {"n": "3+ Penetration", "d": "The act of penetrating a single character so that all 3 holes are filled in some way with toys, plugs, and cock."},
+  {"n": "Dildos", "d": "an object shaped like an erect penis used for sexual stimulation."},
+  {"n": "Butt Plugs", "d": "a sex toy of a type designed to be inserted into your butt :)"},
+  {"n": "Vibrators", "d": "a vibrating device used for sexual stimulation."},
+  {"n": "Alcohol", "d": "The use of alcohol to elevate the sensations of sex."},
+  {"n": "Non-Alcohol", "d": "The use of other things to get into the mood in the context of an RP, typically use of marijuana, shrooms, etc to elevate the sensations of sex."}
+]},
+{"name":"Restrictive","field":"Partner","items":[
+  {"n": "Blindfold", "d": "Removing the sense of sight"},
+  {"n": "Collar", "d": "Wearing a collar around the neck."},
+  {"n": "Leash", "d": "Having a chain attached to your collar.  Fun to use to guide you to bedroom, play choke, or just liking the way chains hear and feel"},
+  {"n": "Ball Gag", "d": "The act of placing and lodging an object in another character's mouth to force him or her to breathe through his or her nose, as well as creating the inability to speak, or receiving such actions."},
+  {"n": "Bondage (Light)", "d": "The use of bondage that is mild or moderate in either the position in which it causes the bound character to be in, the duration for which the character will be in bondage, the level of discomfort caused by the bondage or the amount of immobilization that will occur due to the bondage."},
+  {"n": "Bondage (Medium)", "d": "Harder than light, lighter than hard"},
+  {"n": "Bondage (Heavy)", "d": "The use of bondage that is extreme in either the position in which it causes the bound character to be in, the duration for which the character will be in bondage, the level of discomfort caused by the bondage or the amount of immobilization that will occur due to the bondage."},
+  {"n": "Wrist Restraints", "d": "Restrainted at the wrist using handcuffs, ropes, and other fun things"},
+  {"n": "Restrained by Devices", "d": "Being tied to furniture, wall mounts or bed posts using chains, ropes, and/or other fun things"}
+]},
+{"name":"Domination","field":"As Submissive","items":[
+  {"n": "General Sub", "d": "Catchall for Dominant/Submissive Activities, releasing control to your Dom but always knowing they can say yellow or red to pause/stop a session.  We pretend you dont have control ;)"},
+  {"n": "Domestic Servitude", "d": "Being at the service of your Dom during a RP session, such as making a drink, a snack, or rubbing his shoulders, whatever he requests."},
+  {"n": "Slave", "d": "Someone who has given up all rights (A submissive has retained some rights within the context of the D/S relationship) and becomes, in effect, property, is willingly owned by a Dom 24/7. A slave is more submissive,Submissives are just playing; slaves live the lifestyle."},
+  {"n": "Daddy Dom/Little Girl", "d": "not to be confused as your real Daddy or little girl, like in Age play.  This is in reference to calling your Dom, \"Daddy\"/\"girlie\", b/c they take care of everything and watch over you like a real Dad/daughter would."},
+  {"n": "Step Daddy/Step Daughter", "d": "Engaging in a RP in which characters are nearly related."},
+  {"n": "Step Brother/Sister", "d": "Engaging in a RP in which characters are nearly related."},
+  {"n": "Bratt/Uppity", "d": "Interest in engaging in a RP in which the sub character is combative and disobedient in any number of ways."},
+  {"n": "Discipline", "d": "The use of reinforcement (rewards and/or punishments) in order to train a submissive to obey the various commands of a master."},
+  {"n": "Begging", "d": "The self-abasing act of pleading, as a form of submission, being incorporated into an RP."},
+  {"n": "Forced Orgasm", "d": "A forced orgasm is consensual BDSM or kinky sexual play whereby a person consents to be forced to orgasm in a way that is beyond their control."},
+  {"n": "Orgasm Control", "d": "Refers to the dominant being in control of when the submissive achieves orgasm, either by physical means or by command; typically involves domination and/or excessive teasing and edging; orgasm may be completely denied."},
+  {"n": "Orgasm Denial", "d": "Refers to the dominant denying the submissive orgasm."}
+]},
+{"name":"Fluids","field":"General","items":[
+  {"n": "Swallowing", "d": "The act of orally consuming semen, either directly or indirectly from a penis."},
+  {"n": "Cream Pies", "d": "The act of cumming into the pussy or ass"},
+  {"n": "Facials", "d": "The act of cumming directly on to one's face."},
+  {"n": "Blood", "d": "Pertains spanking with specific types of paddles that can pierce the skin to allow a drop or two of blood to be drawn.  This is NOT cutting."},
+  {"n": "Period", "d": "The act of being comfortable having sex while on your period."},
+  {"n": "Squirting", "d": "A yummy grapefruit soda... that leaves satification. LOL.  Actually, you squirt, like to squirt, or want to try to squirt."},
+  {"n": "Watersports", "d": "The act of being \"cleaned up\" in the shower with urine after a session.  This is not a degradation mindset, but more of cleaning up after a session."},
+  {"n": "Spit/Saliva - Pussy", "d": "The act of spitting a little on your pussy."},
+  {"n": "Spit/Saliva - Body", "d": "Spit The act of spitting a little on your body, chest, thighs, etc."},
+  {"n": "Spit/Saliva - Mouth", "d": "The act of spitting a little in your mouth, NOT FULL SPIT, EW LOL."}
+]},
+{"name":"Names and Sounds","field":"Receiving","items":[
+  {"n": "Name Calling", "d": "Engaging in an RP in which one character will be called names, such as \"good girl\", \"little slut\", etc, in a playful manner.  Names meant for fun and not degrading, tonality is key."},
+  {"n": "Humiliation", "d": "Engaging in an RP in which one character will be embarrassed, typically a more intense form of degradation, tonality is key."},
+  {"n": "Daddy", "d": "Using the name \"Daddy\" to refer to your DOM."},
+  {"n": "Sir", "d": "Using the name \"Sir\" to refer to your DOM."},
+  {"n": "Dirty Talk to Dom", "d": "You like to dirty talk to your Dom during sex and RP."},
+  {"n": "Dirty Talk from Dom", "d": "You like your Dom to talk dirty to you"},
+  {"n": "Vocal During Sex", "d": "You are/like to be loud in bed with screaming, moaning, and all that good stuff"}
+]},
+{"name":"Misc. Fetish","field":"Receiving","items":[
+  {"n": "Breath Play", "d": "The act of physical control over the breathing habits of another character.  This often starts with covering mouth first, allowing sub to breathe through nose. Then covering both mouth and nose, causing sub to gasp for air but not pass out."},
+  {"n": "Breeding", "d": "Entails the mindset of liking the idea of a act of sexual intercourse for the sole purpose of inducing pregnancy."},
+  {"n": "Fisting", "d": "The act of placing one's hand(s) and/or arm(s) into a vagina, or receiving such actions."},
+  {"n": "Dubious Consent", "d": "Situations where one's consent is in questions, though not outright rape."},
+  {"n": "Non-Consent/ Rape Fantasy", "d": "Being taken against one's will, often through force (safely)."},
+  {"n": "Sleep play", "d": "Engaging in sexual acts with an unconscious/asleep partner."},
+  {"n": "Exhibitionism", "d": "Engaging in an RP in which the setting is of a public nature; typically used in conjunction with exhibitionism and/or humiliation."},
+  {"n": "Voyeurism", "d": "Refers to the derivation of sexual stimulation from either/or the action of watching, typically in secret, a person (or people) reveal themselves or do something otherwise explicit, or the act of revealing one's self and/or doing something otherwise explicit with the intent to be viewed."}
+]},
+{"name":"Physicality","field":"Receiving","items":[
+  {"n": "Light Spanking", "d": "The act of striking the buttocks of another character, lightly, subtle spank noise, but with no intent of bruising"},
+  {"n": "Medium Spanking", "d": "The act of striking the buttocks of another character, harder than light but lighter than hard, still with the loud spank, but with possibly resulting in bruising"},
+  {"n": "Heavy Spanking", "d": "The act of striking the buttocks of another character, with hard intent to result in bruising"},
+  {"n": "Light Face Slapping", "d": "This is not done with intent to hurt, but more for the feeling and sound."},
+  {"n": "Medium Face Slapping", "d": "More than less but less than Hard.  You will feel it but it wont leave a mark.  This is always done at the correct angle and spot on face."},
+  {"n": "Hard Face Slapping", "d": "This is not done with intent hurt, and with a little pain.  This will not be a full swing of arm angle but with still some force, This is always done at the correct angle and spot on face."},
+  {"n": "Face Pressing", "d": "The act of holding down the other character's face down"},
+  {"n": "Hair Pulling", "d": "The act of pulling or tugging on another character's hair, or being the recipient of such."},
+  {"n": "Foot Play", "d": "The act of incorporating the feet or feet paws into the sexual context of an RP, including but not limited to the worshiping of feet, receiving sexual gratification from the sight or smell of feet and/or humping feet, sometimes to the point of orgasm."},
+  {"n": "Tickling", "d": "The act of tickling and/or being tickled in a sexual context of an RP; or, receiving sexual stimulation from such."},
+  {"n": "Sensation Play", "d": "Sensation play describes a wide variety of activities, both vanilla and kinky, that use the body's senses as a way to arouse and provide stimulation to a partner. Although sensation play is often related to skin sensations, it doesn't have to be so limited. Sight, taste, and hearing can also be included in sensation play."},
+  {"n": "Electro Stimulation", "d": "The use of sex toys that carry an electrical current; sometimes painful."}
+]},
+{"name":"Pain","field":"Receiving","items":[
+  {"n": "Light Pain", "d": "Refers to the inclusion of light physical pain due to acts which are directly sexual."},
+  {"n": "Heavy Pain", "d": "Refers to the inclusion of heavy physical pain due to acts which are directly sexual; typically rough or excessive penetrations. This is probably gonna leave a mark."},
+  {"n": "Light Nipple Play", "d": "Nipple Play is the practice of touching, rubbing, or sucking on nipples during sex."},
+  {"n": "Hard Nipple Play", "d": "Nipple Play is the practice of biting, touching, rubbing, or sucking with the intent to cause some pain"},
+  {"n": "Nipple Clamps", "d": "pressure device applied to nipples to create pain which produces pleasure."},
+  {"n": "Clothes Pins", "d": "Pinching sking between the forks of a clothes pin"},
+  {"n": "Paddles", "d": "BAM smack dyamn BAM"},
+  {"n": "Flogging", "d": "The use of toys, typically associated with BDSM and domination/submission, being employed against a submissive or bottom, particularly referring to contact play involving whips of any type, riding crops, paddles or flogs."},
+  {"n": "Whips", "d": "Indiana Jones adds flavor to your session"},
+  {"n": "Caning", "d": "Caning is a technique used in BDSM in which the dominant repeatedly strikes the submissive with a long flexible cane, usually on the buttocks."},
+  {"n": "Gagging", "d": "Being made to gag by objects inserted into the mouth, possibly resulting in a lot of spit and getting sloppy (not to extreme to make you throw up though)."},
+  {"n": "Choking", "d": "Being made to choke by placing hands around the neck in the proper area, i.e. NOT the windpipe."},
+  {"n": "Asphyxiation", "d": "The act of being choked until the sub passes out."},
+  {"n": "Beating", "d": "Being struck with fists or other objects."},
+  {"n": "Hot Wax", "d": "The act of using wax, typically hot candle wax, as a form of sexual stimulation and/or torture, or receiving such actions."}
+]},
+{"name":"Evidence of Play","field":"Receiving","items":[
+  {"n": "Hidden Brusing", "d": "Rough physical play that leaves discoloration on skin that may be visible only when fully nude, bikini season safe"},
+  {"n": "Somewhat Hidden Bruising", "d": "Rough physical play that leaves discoloration on skin that may be visible with less normal clothing such as bikini, shorts, short sleeve shirt"},
+  {"n": "Visable Bruising", "d": "Rough physical play that leaves discoloration on skin that may be visible with normal clothing (shirt, pants, etc)"},
+  {"n": "Scratching", "d": "One character scratching another with their nails or claws, sometimes leaving marks; sometimes but not necessarily painful."},
+  {"n": "Biting", "d": "The act of biting or being bitten; sometimes painful, sometimes playful."},
+  {"n": "Video", "d": "Giving consent to record time together with the intent of watching the video together later.  This allows each person to learn and improve for the next session.  Videos will NEVER be shown outside of this relationship.  PROMISE."}
+]}
+];
+const LEVELS = [
+  ['Favorite', '#2C5D8A', '#FFFFFF'], ['Like', '#2F6B4F', '#FFFFFF'], ['Indifferent', '#EBD67A', '#22302C'],
+  ['Maybe', '#EDA765', '#22302C'], ['Limit', '#93303A', '#FFFFFF']];
+const total = LIST.reduce((t, c) => t + c.items.length, 0);
+const $ = id => document.getElementById(id);
+const app = $('app'), main = $('main'), note = $('note'), intro = $('intro'), introText = intro.textContent;
+let picks = new Array(total).fill(0), viewing = false, timer;
 
-#Groupings
-(General)
-* You and 1 male
-* You and 1 female
-* You and 1 male, 1 female
-* You and 2 males
-* You and 2 females
-* Gangbang
-? When multiple partners, usually 3 or more men, engage in sexual intercourse with a single willing partner.
-* Orgy
-? Multiple males and females all playing at once together.
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+function tint(e, lvl) { e.style.setProperty('--c', LEVELS[lvl][1]); e.style.setProperty('--i', LEVELS[lvl][2]); return e; }
+function say(text) { note.textContent = text; note.hidden = !text; }
+function linkFor(kind) { return location.href.split('#')[0] + '#' + kind + '=' + picks.join(''); }
+// Answers are kept in the page address, so a refresh does not lose them. Nothing is sent anywhere.
+function save() { try { history.replaceState(null, '', linkFor('my')); } catch (e) {} }
 
-#General
-(General)
-* Teasing
-? Refers to extended scenes of foreplay prior to explicit, sexual intercourse, which may be physical and/or verbal, typically to arouse one's partner to the point of sexual frustration or desperation.
-* Blowjob
-? Sexual stimulation by direct, physical contact of the mouth or tongue to male genitals.
-* Deep Throat
-? Enjoying the act of oral sex with the goal to take the full cock in your mouth and throat, sometimes causing a gag reflex.
-* Cock Slapping
-? slapping a cock on your pussy or face to tease or because you are naughty.
-* Normal Face Fucking
-? Enjoying the act of a your partner fucking your face, whether upright or upside down, but without additional force of pushing head down further with hands 
-* Hard Face Fucking
-? Enjoying the act of a your partner fucking your face as described above, but with the partner allowed to use hands and force down further or harder
-* Cunnilingus
-? Sexual stimulation by direct, physical contact of the mouth or tongue to female genitals.
-* Anal sex
-? Being penetrated by a partner, with a penis or strap-on.
-* Rimming
-? The act of giving oral stimulation to a partner's anus, by the means of licking and/or penetrating the recipient's anus with the tongue.
-* Double penetration
-? The act of penetrating a single character's anus with two objects, including but not limited to the penis, sex toys, fist etc., or receiving such.
-* 3+ Penetration
-? The act of penetrating a single character so that all 3 holes are filled in some way with toys, plugs, and cock.
-* Dildos
-? an object shaped like an erect penis used for sexual stimulation.
-* Butt Plugs
-? a sex toy of a type designed to be inserted into your butt :)
-* Vibrators
-? a vibrating device used for sexual stimulation.* Alcohol
-? The use of alcohol in the context of an RP to elevate the sensations of sex.
-* Alcohol
-? The use of alcohol to elevate the sensations of sex.
-* Non-Alcohol
-? The use of other things to get into the mood in the context of an RP, typically use of marijuana, shrooms, etc to elevate the sensations of sex.
-
-#Restrictive
-(Partner)
-* Blindfold
-? Removing the sense of sight
-* Collar
-? Wearing a collar around the neck.
-* Leash
-? Having a chain attached to your collar.  Fun to use to guide you to bedroom, play choke, or just liking the way chains hear and feel 
-* Ball Gag
-? The act of placing and lodging an object in another character's mouth to force him or her to breathe through his or her nose, as well as creating the inability to speak, or receiving such actions.
-* Bondage (Light)
-? The use of bondage that is mild or moderate in either the position in which it causes the bound character to be in, the duration for which the character will be in bondage, the level of discomfort caused by the bondage or the amount of immobilization that will occur due to the bondage.
-* Bondage (Medium)
-? Harder than light, lighter than hard
-* Bondage (Heavy)
-? The use of bondage that is extreme in either the position in which it causes the bound character to be in, the duration for which the character will be in bondage, the level of discomfort caused by the bondage or the amount of immobilization that will occur due to the bondage.
-* Wrist Restraints
-? Restrainted at the wrist using handcuffs, ropes, and other fun things
-* Restrained by Devices
-? Being tied to furniture, wall mounts or bed posts using chains, ropes, and/or other fun things
-
-
-#Domination
-(As Submissive)
-* General Sub
-? Catchall for Dominant/Submissive Activities, releasing control to your Dom but always knowing they can say yellow or red to pause/stop a session.  We pretend you dont have control ;)
-* Domestic Servitude
-? Being at the service of your Dom during a RP session, such as making a drink, a snack, or rubbing his shoulders, whatever he requests.
-* Slave
-? Someone who has given up all rights (A submissive has retained some rights within the context of the D/S relationship) and becomes, in effect, property, is willingly owned by a Dom 24/7. A slave is more submissive,Submissives are just playing; slaves live the lifestyle.
-* Age Gap
-? Being in the mindset of playing in a role of a specific age selected by the sub.   The sub age being less than 18 years old such as a high school student/teacher scenario, an older age for college student/teacher or looking at the Dom as your real Daddy.
-* Daddy Dom/Little Girl
-? not to be confused as your real Daddy or little girl, like in Age play.  This is in reference to calling your Dom, "Daddy"/"girlie", b/c they take care of everything and watch over you like a real Dad/daughter would.
-* Step Daddy/Step Daughter
-? Engaging in a RP in which characters are nearly related.
-* Step Brother/Sister
-? Engaging in a RP in which characters are nearly related.
-* Bratt/Uppity
-? Interest in engaging in a RP in which the sub character is combative and disobedient in any number of ways.
-* Discipline
-? The use of reinforcement (rewards and/or punishments) in order to train a submissive to obey the various commands of a master.
-* Begging
-? The self-abasing act of pleading, as a form of submission, being incorporated into an RP.
-* Forced Orgasm
-? A forced orgasm is consensual BDSM or kinky sexual play whereby a person consents to be forced to orgasm in a way that is beyond their control.
-* Orgasm Control
-? Refers to the dominant being in control of when the submissive achieves orgasm, either by physical means or by command; typically involves domination and/or excessive teasing and edging; orgasm may be completely denied.
-* Orgasm Denial
-? Refers to the dominant denying the submissive orgasm.
-
-
-#Fluids
-(General)
-* Swallowing
-? The act of orally consuming semen, either directly or indirectly from a penis.
-* Cream Pies
-? The act of cumming into the pussy or ass
-* Facials
-? The act of cumming directly on to one's face.
-* Blood
-? Pertains spanking with specific types of paddles that can pierce the skin to allow a drop or two of blood to be drawn.  This is NOT cutting.
-* Period
-? The act of being comfortable having sex while on your period.
-* Squirting
-? A yummy grapefruit soda... that leaves satification. LOL.  Actually, you squirt, like to squirt, or want to try to squirt.
-* Watersports
-? The act of being "cleaned up" in the shower with urine after a session.  This is not a degradation mindset, but more of cleaning up after a session.
-* Spit/Saliva - Pussy
-? The act of spitting a little on your pussy.
-* Spit/Saliva - Body
-? Spit The act of spitting a little on your body, chest, thighs, etc.   
-* Spit/Saliva - Mouth
-? The act of spitting a little in your mouth, NOT FULL SPIT, EW LOL.
-
-#Names and Sounds
-(Receiving)
-* Name Calling
-? Engaging in an RP in which one character will be called names, such as "good girl", "little slut", etc, in a playful manner.  Names meant for fun and not degrading, tonality is key.
-* Humiliation
-? Engaging in an RP in which one character will be embarrassed, typically a more intense form of degradation, tonality is key.
-* Daddy
-? Using the name "Daddy" to refer to your DOM.
-* Sir
-? Using the name "Sir" to refer to your DOM.
-* Dirty Talk to Dom
-? You like to dirty talk to your Dom during sex and RP.
-* Dirty Talk from Dom
-? You like your Dom to talk dirty to you
-* Vocal During Sex
-? You are/like to be loud in bed with screaming, moaning, and all that good stuff
-
-#Misc. Fetish
-(Receiving)
-* Breath Play
-? The act of physical control over the breathing habits of another character.  This often starts with covering mouth first, allowing sub to breathe through nose. Then covering both mouth and nose, causing sub to gasp for air but not pass out.
-* Breeding
-? Entails the mindset of liking the idea of a act of sexual intercourse for the sole purpose of inducing pregnancy.
-* Fisting
-? The act of placing one's hand(s) and/or arm(s) into a vagina, or receiving such actions.
-* Dubious Consent
-? Situations where one's consent is in questions, though not outright rape.
-* Non-Consent/ Rape Fantasy
-? Being taken against one's will, often through force (safely).
-* Sleep play
-? Engaging in sexual acts with an unconscious/asleep partner.
-* Exhibitionism
-? Engaging in an RP in which the setting is of a public nature; typically used in conjunction with exhibitionism and/or humiliation.
-* Voyeurism
-? Refers to the derivation of sexual stimulation from either/or the action of watching, typically in secret, a person (or people) reveal themselves or do something otherwise explicit, or the act of revealing one's self and/or doing something otherwise explicit with the intent to be viewed.
-
-#Physicality
-(Receiving)
-* Light Spanking
-? The act of striking the buttocks of another character, lightly, subtle spank noise, but with no intent of bruising
-* Medium Spanking
-? The act of striking the buttocks of another character, harder than light but lighter than hard, still with the loud spank, but with possibly resulting in bruising
-* Heavy Spanking
-? The act of striking the buttocks of another character, with hard intent to result in bruising
-* Light Face Slapping
-? This is not done with intent to hurt, but more for the feeling and sound.
-* Medium Face Slapping
-? More than less but less than Hard.  You will feel it but it wont leave a mark.  This is always done at the correct angle and spot on face.
-* Hard Face Slapping
-? This is not done with intent hurt, and with a little pain.  This will not be a full swing of arm angle but with still some force, This is always done at the correct angle and spot on face.
-* Face Pressing
-? The act of holding down the other character's face down
-* Hair Pulling
-? The act of pulling or tugging on another character's hair, or being the recipient of such.
-* Foot Play
-? The act of incorporating the feet or feet paws into the sexual context of an RP, including but not limited to the worshiping of feet, receiving sexual gratification from the sight or smell of feet and/or humping feet, sometimes to the point of orgasm.
-* Tickling
-? The act of tickling and/or being tickled in a sexual context of an RP; or, receiving sexual stimulation from such.
-* Sensation Play
-? Sensation play describes a wide variety of activities, both vanilla and kinky, that use the body's senses as a way to arouse and provide stimulation to a partner. Although sensation play is often related to skin sensations, it doesn't have to be so limited. Sight, taste, and hearing can also be included in sensation play.
-* Electro Stimulation
-? The use of sex toys that carry an electrical current; sometimes painful.
-
-#Pain
-(Receiving)
-* Light Pain
-? Refers to the inclusion of light physical pain due to acts which are directly sexual.
-* Heavy Pain
-? Refers to the inclusion of heavy physical pain due to acts which are directly sexual; typically rough or excessive penetrations. This is probably gonna leave a mark.
-* Light Nipple Play
-? Nipple Play is the practice of touching, rubbing, or sucking on nipples during sex.
-* Hard Nipple Play
-? Nipple Play is the practice of biting, touching, rubbing, or sucking with the intent to cause some pain
-* Nipple Clamps
-? pressure device applied to nipples to create pain which produces pleasure.
-* Clothes Pins
-? Pinching sking between the forks of a clothes pin
-* Paddles
-? BAM smack dyamn BAM
-* Flogging
-? The use of toys, typically associated with BDSM and domination/submission, being employed against a submissive or bottom, particularly referring to contact play involving whips of any type, riding crops, paddles or flogs.
-* Whips
-? Indiana Jones adds flavor to your session
-* Caning
-? Caning is a technique used in BDSM in which the dominant repeatedly strikes the submissive with a long flexible cane, usually on the buttocks.
-* Gagging
-? Being made to gag by objects inserted into the mouth, possibly resulting in a lot of spit and getting sloppy (not to extreme to make you throw up though).
-* Choking
-? Being made to choke by placing hands around the neck in the proper area, i.e. NOT the windpipe.
-* Asphyxiation
-? The act of being choked until the sub passes out.
-* Beating
-? Being struck with fists or other objects.
-* Hot Wax
-? The act of using wax, typically hot candle wax, as a form of sexual stimulation and/or torture, or receiving such actions.
-
-#Evidence of Play
-(Receiving)
-* Hidden Brusing
-? Rough physical play that leaves discoloration on skin that may be visible only when fully nude, bikini season safe
-* Somewhat Hidden Bruising
-? Rough physical play that leaves discoloration on skin that may be visible with less normal clothing such as bikini, shorts, short sleeve shirt
-* Visable Bruising
-? Rough physical play that leaves discoloration on skin that may be visible with normal clothing (shirt, pants, etc)
-* Scratching
-? One character scratching another with their nails or claws, sometimes leaving marks; sometimes but not necessarily painful.
-* Biting
-? The act of biting or being bitten; sometimes painful, sometimes playful.
-* Video
-? Giving consent to record time together with the intent of watching the video together later.  This allows each person to learn and improve for the next session.  Videos will NEVER be shown outside of this relationship.  PROMISE.
-
-            </textarea>
-            <button id="KinksOK">Accept</button>
-        </div>
-        <div id="InputOverlay" class="overlay">
-            <div class="widthWrapper">
-                <div id="InputPrevious"></div>
-                <div id="InputCurrent">
-                    <h2 id="InputCategory"></h2>
-                    <h3 id="InputField"></h3>
-                    <button class="closePopup">×</button>
-                    <div id="InputValues"></div>
-                </div>
-                <div id="InputNext"></div>
-            </div>
-        </div>
-		<div id="DescriptionOverlay" class="overlay">
-			<div id="Description"></div>
-		</div>
-    </body>
+function load() {
+  picks = new Array(total).fill(0); viewing = false; say('');
+  const h = location.hash.slice(1);
+  if (!h) return;
+  const m = h.match(/^(my|view)=([0-5]+)$/);
+  if (m && m[2].length === total) { picks = m[2].split('').map(Number); viewing = m[1] === 'view'; }
+  else say('This link was made with a different version of the checklist, so its answers can\u2019t be shown. Please ask for a new link.');
+}
+function drawForm() {
+  let i = 0;
+  LIST.forEach(cat => {
+    const start = i, head = el('div', 'head'), h2 = el('h2', '', cat.name), count = el('small');
+    h2.append(el('span', 'field', cat.field === 'General' ? '' : cat.field));
+    head.append(h2, count);
+    const grid = el('div', 'grid');
+    const recount = () => {
+      count.textContent = picks.slice(start, start + cat.items.length).filter(Boolean).length + ' of ' + cat.items.length;
+    };
+    cat.items.forEach(item => {
+      const n = i++, card = el('section', 'card'), top = el('div'), opts = el('div', 'opts');
+      top.append(el('h3', '', item.n));
+      if (item.d) top.append(el('p', '', item.d));
+      opts.setAttribute('role', 'group'); opts.setAttribute('aria-label', item.n);
+      const btns = LEVELS.map((l, j) => {
+        const b = tint(el('button', 'opt', l[0]), j);
+        b.type = 'button';
+        b.onclick = () => { picks[n] = picks[n] === j + 1 ? 0 : j + 1; paint(); recount(); save(); };
+        return b;
+      });
+      const paint = () => btns.forEach((b, j) => b.setAttribute('aria-pressed', picks[n] === j + 1));
+      paint(); opts.append(...btns); card.append(top, opts); grid.append(card);
+    });
+    recount(); app.append(head, grid);
+  });
+}
+function drawSummary() {
+  const all = LIST.flatMap(c => c.items.map(it => ({ name: it.n, cat: c.name })));
+  const block = (title, lvl) => {
+    const rows = all.filter((x, n) => picks[n] === lvl);
+    if (!rows.length) return;
+    const box = el('section', 'sum'), h = el('h2');
+    const tag = el('span', 'tag', title + ' (' + rows.length + ')');
+    if (lvl) tint(tag, lvl - 1); else { tag.style.setProperty('--c', '#DFE6E2'); tag.style.setProperty('--i', '#22302C'); }
+    h.append(tag);
+    const ul = el('ul');
+    rows.forEach(r => { const li = el('li', '', r.name + ' '); li.append(el('span', '', r.cat)); ul.append(li); });
+    box.append(h, ul); app.append(box);
+  };
+  [5, 4, 3, 2, 1].forEach(l => block(LEVELS[l - 1][0], l));
+  block('Not answered', 0);
+}
+function draw() {
+  app.textContent = '';
+  viewing ? drawSummary() : drawForm();
+  intro.textContent = viewing ? 'Shared answers, with limits first. Anything not answered should be talked about, not assumed.' : introText;
+  main.textContent = viewing ? 'Change these answers' : 'Copy my private link';
+  $('clear').hidden = viewing;
+}
+main.onclick = async () => {
+  if (viewing) { viewing = false; save(); draw(); scrollTo(0, 0); return; }
+  if (!picks.some(Boolean)) { main.textContent = 'Answer at least one first'; }
+  else {
+    const link = linkFor('view');
+    try { await navigator.clipboard.writeText(link); main.textContent = 'Link copied. Paste it in a text'; }
+    catch (e) { prompt('Copy this link:', link); }
+  }
+  clearTimeout(timer);
+  timer = setTimeout(() => { if (!viewing) main.textContent = 'Copy my private link'; }, 3000);
+};
+$('clear').onclick = () => {
+  if (!confirm('Clear all of your answers?')) return;
+  history.replaceState(null, '', location.href.split('#')[0]);
+  load(); draw(); scrollTo(0, 0);
+};
+addEventListener('hashchange', () => { load(); draw(); scrollTo(0, 0); });
+load(); draw();
+</script>
+</body>
 </html>
